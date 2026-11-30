@@ -1,6 +1,6 @@
 # Projektstandard för FEM-beräkningar
 
-Version 5.3, 2026-11-28. Ägare: Marcus Lundh.
+Version 5.4, 2026-11-30. Ägare: Marcus Lundh.
 
 Master: denna fil i GitHub-repot `fem-tools` (`docs/projektstandard.md`). Kopia i Google Drive-mappen "Projektstandard för FEM-beräkningar" synkas efter varje godkänd ändring.
 
@@ -21,6 +21,7 @@ Master: denna fil i GitHub-repot `fem-tools` (`docs/projektstandard.md`). Kopia 
 | 5.1 | 2026-11-27 | femtools 1.5.0: `shell` (tunnväggiga rotationsskal i CalculiX, S8R, icke-linjär kollaps med NLGEOM och plasticitet, Koiter-imperfektion), `webreport.surface` (skalytor), typvärden för metaller i `material()`. Nya material: AA3104-H19 och AA5182-H48 (burkplåt). CalculiX med MKL Pardiso (`tools/build_ccx_pardiso.sh`). Erfarenheter från knäckning av tunt skal: `*BUCKLE` med S8R ger falska moder, falsens hårnål kräver grovt nät, SPOOLES långsam. Tillägg 2026-11-28: strukturerat nät med S8R och krav på fallande gren för skalkollaps, `orient()` för normalernas riktning, reaktion i alla upplag för olinjära körningar, ingen Richardson när kollapsformen byter plats. |
 | 5.2 | 2026-11-28 | femtools 1.6.0: `heat_transient_coupled` (transient värmeledning med tids- och temperaturberoende konvektion, lokalt linjariserad strålning och en klumpad nod, t.ex. välblandad vätska, kopplad via ränder; energibalans per körning) och `webreport.transient` (tidsreglage med fast färgskala och kurvdiagram). Verifierade mot exakt tvånodslösning och ODE med strålning; se `docs/verifiering.md`. Nya erfarenhetsposter: minnesläcka i pypardiso vid omfaktorisering i tidsloop, tidssteg vid kallstart av tunna väggar, avdunstning från öppen vätskeyta, termiska fall i projektbladet, gmsh i WSL utan sudo. |
 | 5.3 | 2026-11-28 | femtools 1.6.1: `setup(occ_fix=False)` och `mesh_step(occ_fix=False)` stänger av gmsh OCC-reparationen. Meshning: gmsh-volymen jämförs med CAD-volymen direkt efter import, och OCC-reparationen stängs av när den ändrar soliden (svepta kroppar). Nya erfarenhetsposter: OCC-reparation som förstör svepta kroppar, parametrisk CAD för kärl med givet volymkrav, randklassning av koniska väggar. |
+| 5.4 | 2026-11-30 | Nytt material: rostfritt 1.4404 (rör och plåt), minimivärden enligt EN 10088-2 via thyssenkrupp och DEW, med temperaturberoende Rp0,2, λ och c_p i `materials.json`. Verifiering: konvergens bedöms mot HXT-nätens spridning; öppna profiler kontrolleras för vridning. Egenfrekvens: påtvingat svar när 20 %-marginalen inte kan nås. Erfarenheter om balkmodell ur STEP. |
 
 ## Användning
 
@@ -75,6 +76,8 @@ Värden är minimivärden enligt angiven standard. Använd materialcertifikat n�
 | Rostfritt 1.4301, rör | Tibnor Rostfria konstruktionsrör | t ≤ 8 | 200 000\* | 0,30\* | 210 | 520–720 | 7,9e-9\* | 1,6e-5\* |
 | Rostfritt 1.4301, plattstång kapad från plåt | Tibnor 1.4301/1.4307 | 3 ≤ t ≤ 12 | 200 000\* | 0,30\* | 210 | 520–720 | 7,9e-9\* | 1,6e-5\* |
 | Rostfritt 1.4301, plattstång varmvalsad | Tibnor 1.4301/1.4307 | 8 ≤ t ≤ 25 | 200 000\* | 0,30\* | 190 | 500–700 | 7,9e-9\* | 1,6e-5\* |
+| Rostfritt 1.4404, rör (H-band, konservativt) | EN 10088-2 via thyssenkrupp/DEW 1.4404 | t ≤ 8 | 200 000 | 0,30\* | 220 | 530–680 | 8,0e-9 | 1,6e-5 |
+| Rostfritt 1.4404, plåt (P) | EN 10088-2 via thyssenkrupp/DEW 1.4404 | t ≤ 75 | 200 000 | 0,30\* | 220 | 520–670 | 8,0e-9 | 1,6e-5 |
 | 42CrMo4+QT, rund (t = diameter) | Swiss Steel, EN ISO 683-2 | 16 < d ≤ 40 | 210 000\* | 0,30\* | 750 | 1 000–1 200 | 7,85e-9\* | 1,2e-5\* |
 | 42CrMo4+QT, rund (t = diameter) | Swiss Steel, EN ISO 683-2 | 40 < d ≤ 80 | 210 000\* | 0,30\* | 650 | 900–1 100 | 7,85e-9\* | 1,2e-5\* |
 
@@ -196,6 +199,8 @@ Obligatoriskt för varje beräkningsfall:
 - Nätkonvergens: minst 3 nät. Godkänt när utvärderingsstorheten ändras mindre än 3 % mellan de två finaste. Redovisa tabell och Richardson-extrapolerat värde.
 - Handräkning eller analytisk lösning för storleksordning, i ett eget skript. FEM och handräkning ska stämma inom cirka 10 % i en jämförbar punkt, annars förklaras skillnaden.
 - Rimlighet: deformationsform (skalad plott), tecken och var maxvärden hamnar.
+- HXT-tetraedernät kan variera cirka ±4 % i en linjäriserad spänning vid samma h. Är ändringen mellan de två finaste näten av samma storlek: redovisa serien och bedöm beslutet mot spridningen. Avgör den beslutet: frys nätet och förfina lokalt.
+- Öppna profiler (vinkel, U) med tvärlast: kontrollera lastens läge mot skjuvcentrum. Ren böjteori räcker inte som handräkning när lasten angriper utanför skjuvcentrum.
 - Singularitet: en topp som växer för varje förfining är en singularitet och rapporteras inte som spänning. Utvärdera med verklig radie, linjariserad spänning eller hot-spot-metod och ange vilken.
 
 ## CFD
@@ -225,7 +230,7 @@ Obligatoriskt för varje beräkningsfall:
 
 - Utmattning, grundmaterial: Kf = 1 + q(Kt − 1). Goodman eller Gerber med korrigerad utmattningsgräns (yta, storlek, tillförlitlighet). Säkerhetsfaktor mot utmattning redovisas separat från statisk.
 - Utmattning, svetsar: nominell spänning eller hot-spot-spänningsvidd mot FAT-klass enligt EN 1993-1-9, EN 1999-1-3 eller IIW. Variabel amplitud med Palmgren-Miner. Ange FAT-klass och källa.
-- Egenfrekvens: modalanalys med verkliga randvillkor och tillsatta massor. Marginal mot drivfrekvenser och deras övertoner anges i projektbladet. Riktvärde om inget anges: minst 20 % (gäller även skillen fem-berakning).
+- Egenfrekvens: modalanalys med verkliga randvillkor och tillsatta massor. Marginal mot drivfrekvenser och deras övertoner anges i projektbladet. Riktvärde om inget anges: minst 20 % (gäller även skillen fem-berakning). Går marginalen inte att nå (täta moder, till exempel en ram med hög massa och öppen sida), beräknas det påtvingade svaret vid drivfrekvensen: modal superposition, dämpning ζ 2 % (svetsad eller bultad stålram) om inget annat är känt, excitation från obalans F = m·e·ω² med e = G/ω (balanseringsgrad enligt ISO 21940-11; rotormassa och G-grad märks ANTAGET om de saknas). Vibrationshastigheten jämförs med ISO 20816-3 (zon A/B). Redovisa också vilka åtgärder som flyttar moderna, och verifiera med mätning vid driftsättning.
 - Knäckning: linjär buckling-analys ger lastfaktor. Tunnväggiga eller imperfektionskänsliga konstruktioner kräver icke-linjär analys eller standardens reduktionskurvor.
 - Tunna skal (R/t över cirka 100): icke-linjär kollaps med `femtools.shell` (NLGEOM, plasticitet, förskjutningsstyrd last), kollapslast = högsta kraft före första fallande gren. Imperfektion som Koiter-form med halvvåglängden l = π√(Rt)/(12(1−ν²))^¼ och amplitud ξ·t i ett svep (minst ξ 0; 0,1; 0,25; 0,5), med en svag omkretsstörning så att symmetrin bryts. Redovisa jämförelse mot NASA SP-8007 (knockdown γ). Linjär `*BUCKLE` i CalculiX används inte för S8R (falska moder). Nät: strukturerat (meridian × omkrets, `revolve_shell(structured=True)`) med S8R och nätstudie på hela modellen; inte ostrukturerat nät med lokala förfiningszoner. Kollapslasten godtas bara när kraftkurvan har en fallande gren efter toppen (`peak_last` falskt) och vågmönstret inte följer nätet. Byter kollapsformen plats mellan näten (till exempel hals → vägg) används inte Richardson: redovisa ändringen mellan de två finaste och formen per nät. Gränslast där lösaren stannar vid toppen (snäppknäckning) godtas när sista inkrementet är under 0,1 % av förskjutningen och dF/dδ ≈ 0. Projektbladet anger imperfektionsformen; för rotationsskal Koiter axisymmetrisk, inte affin mot linjär knäckform.
 
@@ -291,6 +296,10 @@ Lärdomar från genomförda beräkningar. Varje post: datum, projekt, lärdom, �
 | 2026-11-28 | Transient termik (kopp med svept öra) | gmsh OCC-reparationen (OCCFixSmallFaces/-Edges) ändrade en Fusion-solid med ett svept öra och fillets: volymen sjönk från 73,83 till 73,16 cm³, och `occ.fragment` med en låda gav överlappande delar och ingen keramik. Utan reparationen var volymen exakt och nätet felfritt (γ_min 0,14–0,24, volym inom 0,4 %). | femtools 1.6.1 `setup(occ_fix=False)`; volymkontroll mot CAD direkt efter import (Meshning, STEP från CAD). |
 | 2026-11-28 | Kärl med givet volymkrav | Ett kärl som ska rymma en given volym ritades parametriskt i Fusion 360 (revolve, shell, fillets, sweep), och kantdiametern justerades med sekantmetod mot kavitetens volym, beräknad med `TemporaryBRepManager` (kon genom väggens mitt minus kärlet). 3,00 dl nåddes på fyra iterationer, och cadquery gav samma volym (300,02 cm³) på exporterad STEP. | Volymkrav löses i CAD med parametrar och kontrolleras oberoende på STEP före nätning. |
 | 2026-11-28 | Transient termik (konisk kopp) | Randklassning med fasta radier (r < 37 mm) fungerar inte för koniska väggar. Klassning mot väggens mittyta r_mid(z), beräknad ur projektbladets geometriparametrar, gav entydiga ränder (varje facett i exakt en grupp). | Randklassning av rotationskroppar görs mot geometrifunktioner ur projektbladets parametrar, inte mot fasta tal. |
+| 2026-11-30 | Svetsad rörram ur STEP | OCP 8 (cadquery-ocp) saknar `TDF_LabelSequence` och `Bnd_Box.Get`; matchning av kroppar på bounding box missade lutande rör. | Inventering med gmsh, sedan OCP med `CornerMin/CornerMax`; matcha kroppar på tyngdpunkt och volym. |
+| 2026-11-30 | Svetsad rörram ur STEP | Balkmodell ur rörkropparnas axlar (PCA, förlängda axlar snappade med närmaste punkt) gav falska förband i förlängningszonerna och saknade lastnoder. | Kräv minst en punkt inne i ritat segment per förband, lägg fasta snittpunkter för laster och upplag, kontrollera modellens massa mot känd vikt. |
+| 2026-11-30 | Vinkelprofil som konsol | Last 21 mm från skjuvcentrum: FEM gav cirka 60 % högre nominell spänning än ren böjteori (vridning med förhindrad välvning). | Se Verifiering; sluten profil med lasten i profilens plan. |
+| 2026-11-30 | P2-tet med HXT | Tre nät gav icke-monoton serie (3,7 % mellan de två finaste); omkörning med samma h ändrade värdet 4 %. | Se Verifiering. |
 
 ## Revisionsprocess
 
