@@ -1,6 +1,6 @@
 # Projektstandard för FEM-beräkningar
 
-Version 5.3, 2026-11-28. Ägare: Marcus Lundh.
+Version 5.4, 2026-11-30. Ägare: Marcus Lundh.
 
 Master: denna fil i GitHub-repot `fem-tools` (`docs/projektstandard.md`). Kopia i Google Drive-mappen "Projektstandard för FEM-beräkningar" synkas efter varje godkänd ändring.
 
@@ -21,6 +21,7 @@ Master: denna fil i GitHub-repot `fem-tools` (`docs/projektstandard.md`). Kopia 
 | 5.1 | 2026-11-27 | femtools 1.5.0: `shell` (tunnväggiga rotationsskal i CalculiX, S8R, icke-linjär kollaps med NLGEOM och plasticitet, Koiter-imperfektion), `webreport.surface` (skalytor), typvärden för metaller i `material()`. Nya material: AA3104-H19 och AA5182-H48 (burkplåt). CalculiX med MKL Pardiso (`tools/build_ccx_pardiso.sh`). Erfarenheter från knäckning av tunt skal: `*BUCKLE` med S8R ger falska moder, falsens hårnål kräver grovt nät, SPOOLES långsam. Tillägg 2026-11-28: strukturerat nät med S8R och krav på fallande gren för skalkollaps, `orient()` för normalernas riktning, reaktion i alla upplag för olinjära körningar, ingen Richardson när kollapsformen byter plats. |
 | 5.2 | 2026-11-28 | femtools 1.6.0: `heat_transient_coupled` (transient värmeledning med tids- och temperaturberoende konvektion, lokalt linjariserad strålning och en klumpad nod, t.ex. välblandad vätska, kopplad via ränder; energibalans per körning) och `webreport.transient` (tidsreglage med fast färgskala och kurvdiagram). Verifierade mot exakt tvånodslösning och ODE med strålning; se `docs/verifiering.md`. Nya erfarenhetsposter: minnesläcka i pypardiso vid omfaktorisering i tidsloop, tidssteg vid kallstart av tunna väggar, avdunstning från öppen vätskeyta, termiska fall i projektbladet, gmsh i WSL utan sudo. |
 | 5.3 | 2026-11-28 | femtools 1.6.1: `setup(occ_fix=False)` och `mesh_step(occ_fix=False)` stänger av gmsh OCC-reparationen. Meshning: gmsh-volymen jämförs med CAD-volymen direkt efter import, och OCC-reparationen stängs av när den ändrar soliden (svepta kroppar). Nya erfarenhetsposter: OCC-reparation som förstör svepta kroppar, parametrisk CAD för kärl med givet volymkrav, randklassning av koniska väggar. |
+| 5.4 | 2026-11-30 | Nytt material: rostfritt 1.4404 (rör och plåt), minimivärden enligt EN 10088-2 via thyssenkrupp och DEW, med temperaturberoende Rp0,2, λ och c_p i `materials.json`. |
 
 ## Användning
 
@@ -75,6 +76,8 @@ Värden är minimivärden enligt angiven standard. Använd materialcertifikat n�
 | Rostfritt 1.4301, rör | Tibnor Rostfria konstruktionsrör | t ≤ 8 | 200 000\* | 0,30\* | 210 | 520–720 | 7,9e-9\* | 1,6e-5\* |
 | Rostfritt 1.4301, plattstång kapad från plåt | Tibnor 1.4301/1.4307 | 3 ≤ t ≤ 12 | 200 000\* | 0,30\* | 210 | 520–720 | 7,9e-9\* | 1,6e-5\* |
 | Rostfritt 1.4301, plattstång varmvalsad | Tibnor 1.4301/1.4307 | 8 ≤ t ≤ 25 | 200 000\* | 0,30\* | 190 | 500–700 | 7,9e-9\* | 1,6e-5\* |
+| Rostfritt 1.4404, rör (H-band, konservativt) | EN 10088-2 via thyssenkrupp/DEW 1.4404 | t ≤ 8 | 200 000 | 0,30\* | 220 | 530–680 | 8,0e-9 | 1,6e-5 |
+| Rostfritt 1.4404, plåt (P) | EN 10088-2 via thyssenkrupp/DEW 1.4404 | t ≤ 75 | 200 000 | 0,30\* | 220 | 520–670 | 8,0e-9 | 1,6e-5 |
 | 42CrMo4+QT, rund (t = diameter) | Swiss Steel, EN ISO 683-2 | 16 < d ≤ 40 | 210 000\* | 0,30\* | 750 | 1 000–1 200 | 7,85e-9\* | 1,2e-5\* |
 | 42CrMo4+QT, rund (t = diameter) | Swiss Steel, EN ISO 683-2 | 40 < d ≤ 80 | 210 000\* | 0,30\* | 650 | 900–1 100 | 7,85e-9\* | 1,2e-5\* |
 

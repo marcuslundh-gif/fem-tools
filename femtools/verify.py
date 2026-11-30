@@ -367,6 +367,7 @@ def data():
     assert material("S355", t=20)["Rp02"] == 345 and material("6082-T6", t=4)["Rp02"] == 250
     assert material("1.4301 plattstång varmvalsad", t=10)["Rp02"] == 190 and material("42CrMo4+QT", t=60)["Rp02"] == 650
     assert material("PA12 SLS (EOS PA 2200)")["Rm"] == 42                     # Z-riktning default
+    assert material("1.4404 rör", t=4)["Rp02"] == 220 and material("1.4404 plåt", t=12)["Rm"] == [520, 670]
     assert material("AA3104-H19 burkkropp", t=0.095)["Rp02"] == 293 and material("AA5182-H48 burklock", t=0.208)["E"] == 70000
     mall = pathlib.Path(__file__).resolve().parent.parent / "mallar" / "projektblad.json"
     if mall.exists():                                                          # finns i repo, ej i pip-installation
