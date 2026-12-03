@@ -40,10 +40,13 @@ def static(m, E, nu, traction, fix="fix", load="load", D=None):
     Dd = ib.get_dofs(fix) if D is None else D
     u = solve(*condense(K, f, D=Dd), solver=SOLVER)
     r = K @ u - f
-    alld = ib.get_dofs()
-    R = [r[alld.all(f"u^{i+1}")][np.isin(alld.all(f"u^{i+1}"), np.asarray(Dd.all() if hasattr(Dd, "all") else Dd))].sum()
-         for i in range(3)]
-    F = [f[alld.all(f"u^{i+1}")].sum() for i in range(3)]
+    # Reaktion och last per komponent över ALLA dof (nod + kant), inte bara randens.
+    # D kan vara DofsView (från get_dofs) eller ndarray med dof-index: ndarray har också .all(),
+    # som ger en bool, så typen måste kontrolleras explicit (fel före 1.6.2: R ≈ 0 med ndarray-D).
+    Dset = np.asarray(Dd if isinstance(Dd, np.ndarray) else Dd.all()).ravel()
+    comp = [np.concatenate([ib.nodal_dofs[i].ravel(), ib.edge_dofs[i].ravel()]) for i in range(3)]
+    R = [r[np.intersect1d(c, Dset)].sum() for c in comp]
+    F = [f[c].sum() for c in comp]
     sb = Basis(m, e, intorder=4)        # tätare punkter för spänningsmax (som i 1.0.0)
     vm, s = von_mises(sb, u, E, nu)
     return dict(basis=sb, u=u, vm=vm, sigma=s, xq=sb.mapping.F(sb.X), R=R, F=F, DOF=K.shape[0], solver=SOLVER_NAME)

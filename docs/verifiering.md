@@ -41,3 +41,5 @@ Ett verktyg används i beräkningar först när det är verifierat mot handräkn
 | 2026-11-26 | Samma | 1.2.0 | OK på 8–10 s (konsol 0,1904/0,1905 mm, f1 833/836 Hz, snitt 30,06/30,00 MPa, plåt 33,1/32,3 MPa) |
 | 2026-11-26 | Claude Code-molnet, 4 kärnor, 15 GB | 1.3.0 | OK på cirka 50 s, varav OpenFOAM 27 s (nya fall: laster, termik, knäckning, CFD och webbrapport, se ovan) |
 | 2026-11-27 | Claude Code-molnet, 4 kärnor, 15 GB | 1.4.0 | OK på 65 s (nytt: webreport_flow_test, projektblad kräver betraktarvy från standard 5.0) |
+| `femtools.static` – reaktion R med låsta DOF som ndarray | 1.6.2, 2026-12-03 | Plåt med hål (D som ndarray) | ΣR_x + F_x = 3e-14 av 2 000 N (1.6.1 gav R ≈ 0). | `plate_hole()` |
+| `femtools.material` – PLA och PETG (Bambu Lab Basic, FDM), Prusament PETG | 1.6.2, 2026-12-03 | Uppslag XY och Z | Värden lika med materials.json och tillverkarens datablad. | `data()` |
