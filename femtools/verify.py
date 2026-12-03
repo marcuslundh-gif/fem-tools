@@ -74,7 +74,9 @@ def plate_hole():
     s_node = report.sample(m, n["sxx"], np.array([[L / 2], [W / 2 + d / 2], [T / 2]]))[0]
     print(f"Plåt med hål: sigma_xx,max {sxx:.1f} MPa, i hålkant (L2-nod) {s_node:.1f} MPa (Heywood {hand:.1f}), "
           f"gamma_min {q['gamma_min']:.2f}, mesh {t_mesh:.2f} s, DOF {r['DOF']}")
-    assert abs(sxx / hand - 1) < 0.06 and abs(s_node / hand - 1) < 0.06
+    eq = abs(r["R"][0] + r["F"][0]) / abs(r["F"][0])   # D som ndarray: reaktionen måste summeras rätt (1.6.2)
+    print(f"Plåt med hål: jämvikt med ndarray-D {eq:.1e} (F {r['F'][0]:.1f} N, R {r['R'][0]:.1f} N)")
+    assert abs(sxx / hand - 1) < 0.06 and abs(s_node / hand - 1) < 0.06 and eq < 1e-6
 
 
 def _tube(a, b, H, h):
@@ -367,6 +369,7 @@ def data():
     assert material("S355", t=20)["Rp02"] == 345 and material("6082-T6", t=4)["Rp02"] == 250
     assert material("1.4301 plattstång varmvalsad", t=10)["Rp02"] == 190 and material("42CrMo4+QT", t=60)["Rp02"] == 650
     assert material("PA12 SLS (EOS PA 2200)")["Rm"] == 42                     # Z-riktning default
+    assert material("PETG FDM (Bambu PETG Basic)", riktning="xy")["E"] == 1460 and material("PLA FDM (Bambu PLA Basic)")["Rm"] == 35
     assert material("1.4404 rör", t=4)["Rp02"] == 220 and material("1.4404 plåt", t=12)["Rm"] == [520, 670]
     assert material("AA3104-H19 burkkropp", t=0.095)["Rp02"] == 293 and material("AA5182-H48 burklock", t=0.208)["E"] == 70000
     mall = pathlib.Path(__file__).resolve().parent.parent / "mallar" / "projektblad.json"

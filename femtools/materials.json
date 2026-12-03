@@ -65,5 +65,11 @@
     {"t_min": 0, "t_max": 75, "E": 200000, "nu": 0.30, "Rp02": 220, "Rm": [520, 670], "rho": 8.0e-9, "alpha": 1.6e-5, "typ": "MINIMI", "antaget": ["nu"],
      "kalla": "thyssenkrupp Materials (UK) datablad 1.4404 (11/2017) s. 1, lösningsglödgat, produktformerna C/H/P enligt EN 10088-2; E 200 GPa, rho 8,0 kg/dm3, alpha 16,0e-6 (20-100 °C), lambda 15, c_p 500 s. 2, samma i DEW Acidur 4404 (2016) s. 2. P (varmvalsad plåt, t <= 75); kallvalsat band C (t <= 8) har Rp0,2 240, Rm 530-680",
      "k": 15, "c": 500, "Rp02_T": {"100": 165, "200": 137}, "kalla_T": "DEW Acidur 4404 datablad (2016) s. 3: Rp0,2 min 165/137 MPa vid 100/200 °C enligt EN 10088-3"}
+  ],
+  "PLA FDM (Bambu PLA Basic)": [
+    {"E_xy": 2680, "E_z": 2160, "nu": 0.35, "Rm_xy": 39, "Rm_z": 35, "rho": 1.24e-09, "alpha": 6.8e-05, "typ": "TYPVARDE", "antaget": ["nu", "alpha"], "kalla": "Bambu Lab Technical Data Sheet PLA Basic V2.0 (ISO 527, 100 % infill, glödgad 55 °C 8 h); böjmodul ISO 178 XY 2750 / Z 2370 MPa, brottöjning XY 12,2 / Z 7,5 %"}
+  ],
+  "PETG FDM (Bambu PETG Basic)": [
+    {"E_xy": 1460, "E_z": 1120, "nu": 0.38, "Rm_xy": 48, "Rm_z": 39, "rho": 1.25e-09, "alpha": 6.8e-05, "typ": "TYPVARDE", "antaget": ["nu", "alpha"], "kalla": "Bambu Lab Technical Data Sheet PETG Basic V2.0 (ISO 527, 100 % infill, glödgad 65 °C 8 h); böjmodul ISO 178 XY 1790 / Z 1580 MPa, brottöjning XY 11,2 / Z 5,7 %"}
   ]
 }

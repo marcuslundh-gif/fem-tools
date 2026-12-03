@@ -1,6 +1,6 @@
 # Projektstandard för FEM-beräkningar
 
-Version 5.4, 2026-11-30. Ägare: Marcus Lundh.
+Version 5.5, 2026-12-03. Ägare: Marcus Lundh.
 
 Master: denna fil i GitHub-repot `fem-tools` (`docs/projektstandard.md`). Kopia i Google Drive-mappen "Projektstandard för FEM-beräkningar" synkas efter varje godkänd ändring.
 
@@ -21,6 +21,7 @@ Master: denna fil i GitHub-repot `fem-tools` (`docs/projektstandard.md`). Kopia 
 | 5.1 | 2026-11-27 | femtools 1.5.0: `shell` (tunnväggiga rotationsskal i CalculiX, S8R, icke-linjär kollaps med NLGEOM och plasticitet, Koiter-imperfektion), `webreport.surface` (skalytor), typvärden för metaller i `material()`. Nya material: AA3104-H19 och AA5182-H48 (burkplåt). CalculiX med MKL Pardiso (`tools/build_ccx_pardiso.sh`). Erfarenheter från knäckning av tunt skal: `*BUCKLE` med S8R ger falska moder, falsens hårnål kräver grovt nät, SPOOLES långsam. Tillägg 2026-11-28: strukturerat nät med S8R och krav på fallande gren för skalkollaps, `orient()` för normalernas riktning, reaktion i alla upplag för olinjära körningar, ingen Richardson när kollapsformen byter plats. |
 | 5.2 | 2026-11-28 | femtools 1.6.0: `heat_transient_coupled` (transient värmeledning med tids- och temperaturberoende konvektion, lokalt linjariserad strålning och en klumpad nod, t.ex. välblandad vätska, kopplad via ränder; energibalans per körning) och `webreport.transient` (tidsreglage med fast färgskala och kurvdiagram). Verifierade mot exakt tvånodslösning och ODE med strålning; se `docs/verifiering.md`. Nya erfarenhetsposter: minnesläcka i pypardiso vid omfaktorisering i tidsloop, tidssteg vid kallstart av tunna väggar, avdunstning från öppen vätskeyta, termiska fall i projektbladet, gmsh i WSL utan sudo. |
 | 5.3 | 2026-11-28 | femtools 1.6.1: `setup(occ_fix=False)` och `mesh_step(occ_fix=False)` stänger av gmsh OCC-reparationen. Meshning: gmsh-volymen jämförs med CAD-volymen direkt efter import, och OCC-reparationen stängs av när den ändrar soliden (svepta kroppar). Nya erfarenhetsposter: OCC-reparation som förstör svepta kroppar, parametrisk CAD för kärl med givet volymkrav, randklassning av koniska väggar. |
+| 5.5 | 2026-12-03 | femtools 1.6.2: `static` summerade reaktionen fel (R ≈ 0) när låsta DOF gavs som ndarray; rättat och kontrollerat i verify. Randvillkor: på symmetriplan låses bara normalkomponenten. Nya material PLA och PETG (Bambu Lab Basic, FDM) med typvärden. Erfarenheter från snäppklack i FDM-plast. |
 | 5.4 | 2026-11-30 | Nytt material: rostfritt 1.4404 (rör och plåt), minimivärden enligt EN 10088-2 via thyssenkrupp och DEW, med temperaturberoende Rp0,2, λ och c_p i `materials.json`. Verifiering: konvergens bedöms mot HXT-nätens spridning; öppna profiler kontrolleras för vridning. Egenfrekvens: påtvingat svar när 20 %-marginalen inte kan nås. Erfarenheter om balkmodell ur STEP. |
 
 ## Användning
@@ -97,6 +98,8 @@ TYPVÄRDE: leverantörens medelvärden, inte minimivärden. Rapporten ska ange a
 | PA12 GB SLS (EOS PA 3200 GF, 40 vikt-% glaskulor) | EOS Material Data Sheet PA 3200 GF | 3 200 / 2 500 | 0,32\* | 51 / 47 | 1,22e-9 | 9,0e-5\* |
 | PA12 MJF (HP 3D HR PA 12) | HP datablad HP 3D HR PA 12 | 1 700 / 1 800 | 0,35\* | 48 / 48 | 1,01e-9 | 1,1e-4\* |
 | Alumide (EOS PA12-Al, 50 vikt-% Al) | EOS Alumide; Materialise PA-AF | 3 800 / 3 200 | 0,34\* | 48 / 40 | 1,36e-9 | 8,5e-5\* |
+| PLA FDM (Bambu PLA Basic) | Bambu Lab TDS PLA Basic V2.0 (ISO 527, 100 % fyllnad, glödgad) | 2 680 / 2 160 | 0,35\* | 39 / 35 | 1,24e-9 | 6,8e-5\* |
+| PETG FDM (Bambu PETG Basic) | Bambu Lab TDS PETG Basic V2.0 (ISO 527, 100 % fyllnad, glödgad) | 1 460 / 1 120 | 0,38\* | 48 / 39 | 1,25e-9 | 6,8e-5\* |
 
 Kontroll mot andra tillverkare (2026-11-19): Materialise PA12 SLS 1 650 MPa / 48 MPa, 3D Systems DuraForm ProX PA 1 770 / 47 MPa, Materialise PA-GF 3 200 / 51 MPa, Materialise PA-AF 3 800 / 48 MPa. α för Alumide uppskattad med blandningsregel (cirka 27 vol-% Al) och måste ligga mellan aluminium (2,3e-5) och PA12 (1,1e-4); 3D Systems DuraForm ProX AF+ anger 1,45e-4 för 0–145 °C. Termiska analyser med Alumide kräver mätt värde eller känslighetsstudie.
 
@@ -117,6 +120,7 @@ TYPVÄRDE även för metall när bara uppmätta värden finns (t.ex. tunn burkpl
 - Skruvhål: fördela lasten realistiskt. I kommersiell FEM används RBE2 eller RBE3. I scikit-fem gäller motsvarande: lasten läggs som tryck eller skjuvning på bricka- eller anliggningsytan (RBE3-motsvarighet), och upplag modelleras som låsning av ringytan under brickan eller skruvskallen, inte hela hålets mantelyta (RBE2-motsvarighet).
 - Förspända skruvförband utvärderas enligt VDI 2230. FEM används för klämlängdens styvhet och lastfördelning.
 - Osäker inspänning räknas i båda gränsfallen (ledad och fast). Rapportera vilket som är konservativt för den utvärderade storheten.
+- Symmetriplan: lås bara normalkomponenten (t.ex. Ux på x = 0). Tangentiella stelkroppsrörelser låses i en enda nod. Låsning av tangentiell förskjutning på hela planet hindrar tvärkontraktionen och ger en falsk topp som växer med nätet.
 - Utnyttja symmetriplan när geometri, last och randvillkor är symmetriska. Symmetri får inte användas för egenfrekvenser utan att antisymmetriska moder hanteras.
 - Kontakt modelleras bara när den avgör resultatet. Annars Hertz analytiskt eller förenklad lastöverföring.
 - Lastskissen (se Rapport och spårbarhet) ritas och granskas mot projektbladet innan lösning. Stämmer den inte löses inget.
@@ -300,6 +304,9 @@ Lärdomar från genomförda beräkningar. Varje post: datum, projekt, lärdom, �
 | 2026-11-30 | Svetsad rörram ur STEP | Balkmodell ur rörkropparnas axlar (PCA, förlängda axlar snappade med närmaste punkt) gav falska förband i förlängningszonerna och saknade lastnoder. | Kräv minst en punkt inne i ritat segment per förband, lägg fasta snittpunkter för laster och upplag, kontrollera modellens massa mot känd vikt. |
 | 2026-11-30 | Vinkelprofil som konsol | Last 21 mm från skjuvcentrum: FEM gav cirka 60 % högre nominell spänning än ren böjteori (vridning med förhindrad välvning). | Se Verifiering; sluten profil med lasten i profilens plan. |
 | 2026-11-30 | P2-tet med HXT | Tre nät gav icke-monoton serie (3,7 % mellan de två finaste); omkörning med samma h ändrade värdet 4 %. | Se Verifiering. |
+| 2026-12-03 | Allmänt | `static(..., D=ndarray)` gav reaktionen R ≈ 0 eftersom ndarray har metoden `.all()` (bool) och togs för en DofsView. Jämviktskontrollen kunde inte göras med egna DOF-listor. | femtools 1.6.2: typkontroll och summering över alla nod- och kant-DOF; `plate_hole()` kontrollerar jämvikten. |
+| 2026-12-03 | Snäppklack i FDM-plast (U-klipp) | Uy låst på hela symmetriplanet x = 0 gav en topp i sätets botten som växte med nätet (90 → 111 MPa); med bara Ux på planet och Uy i en nod konvergerade den till 58 MPa inom 0,5 % och stämde med Winkler inom 1,4 %. | Randvillkor: symmetriplan låser bara normalkomponenten. |
+| 2026-12-03 | Snäppklack i FDM-plast (U-klipp) | Förskjutningsstyrd snäpp ger samma töjning i PLA och PETG (3,3 %); bara krafterna skalar med E. Förskjutning föreskrevs genom att skala en enhetslast på kontaktytan (linjärt, exakt). En fas 0,8 mm på sätet lämnade 0,7 mm i bakbalken vid ytorna och begränsade urtag, eftersom väggen utanför fasen styr. | Utvärdera töjning för snäppfall och redovisa krafter per material. Förslag: föreskriven förskjutning i `static_ext`. |
 
 ## Revisionsprocess
 
