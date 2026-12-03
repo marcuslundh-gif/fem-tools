@@ -370,6 +370,7 @@ def data():
     assert material("1.4301 plattstång varmvalsad", t=10)["Rp02"] == 190 and material("42CrMo4+QT", t=60)["Rp02"] == 650
     assert material("PA12 SLS (EOS PA 2200)")["Rm"] == 42                     # Z-riktning default
     assert material("PETG FDM (Bambu PETG Basic)", riktning="xy")["E"] == 1460 and material("PLA FDM (Bambu PLA Basic)")["Rm"] == 35
+    assert material("PETG FDM (Prusament PETG)", riktning="xy")["Rm"] == 47 and material("PETG FDM (Prusament PETG)")["Rm"] == 18
     assert material("1.4404 rör", t=4)["Rp02"] == 220 and material("1.4404 plåt", t=12)["Rm"] == [520, 670]
     assert material("AA3104-H19 burkkropp", t=0.095)["Rp02"] == 293 and material("AA5182-H48 burklock", t=0.208)["E"] == 70000
     mall = pathlib.Path(__file__).resolve().parent.parent / "mallar" / "projektblad.json"

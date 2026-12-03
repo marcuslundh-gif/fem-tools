@@ -71,5 +71,8 @@
   ],
   "PETG FDM (Bambu PETG Basic)": [
     {"E_xy": 1460, "E_z": 1120, "nu": 0.38, "Rm_xy": 48, "Rm_z": 39, "rho": 1.25e-09, "alpha": 6.8e-05, "typ": "TYPVARDE", "antaget": ["nu", "alpha"], "kalla": "Bambu Lab Technical Data Sheet PETG Basic V2.0 (ISO 527, 100 % infill, glödgad 65 °C 8 h); böjmodul ISO 178 XY 1790 / Z 1580 MPa, brottöjning XY 11,2 / Z 5,7 %"}
+  ],
+  "PETG FDM (Prusament PETG)": [
+    {"E_xy": 1500, "E_z": 1500, "nu": 0.38, "Rm_xy": 47, "Rm_z": 18, "rho": 1.27e-09, "alpha": 6.8e-05, "typ": "TYPVARDE", "antaget": ["E_z", "nu", "alpha"], "kalla": "Prusament PETG Technical datasheet v1.1 2022-02-16: utskrivna provstavar horisontellt, ISO 527-1 sträckgräns 47 ± 2 MPa, E 1,5 ± 0,1 GPa, töjning vid sträckgräns 5,1 %; ISO 178 böjmodul 1,7 GPa; 0,20 mm lager, 100 % rectilinear. Rm_z = skiktvidhäftning 18 ± 4 MPa (Prusa Polymers metod), E_z antagen lika med XY"}
   ]
 }
