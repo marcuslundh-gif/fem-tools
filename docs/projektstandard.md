@@ -1,6 +1,6 @@
 # Projektstandard för FEM-beräkningar
 
-Version 5.5, 2026-12-03. Ägare: Marcus Lundh.
+Version 5.6, 2026-12-05. Ägare: Marcus Lundh.
 
 Master: denna fil i GitHub-repot `fem-tools` (`docs/projektstandard.md`). Kopia i Google Drive-mappen "Projektstandard för FEM-beräkningar" synkas efter varje godkänd ändring.
 
@@ -22,6 +22,7 @@ Master: denna fil i GitHub-repot `fem-tools` (`docs/projektstandard.md`). Kopia 
 | 5.2 | 2026-11-28 | femtools 1.6.0: `heat_transient_coupled` (transient värmeledning med tids- och temperaturberoende konvektion, lokalt linjariserad strålning och en klumpad nod, t.ex. välblandad vätska, kopplad via ränder; energibalans per körning) och `webreport.transient` (tidsreglage med fast färgskala och kurvdiagram). Verifierade mot exakt tvånodslösning och ODE med strålning; se `docs/verifiering.md`. Nya erfarenhetsposter: minnesläcka i pypardiso vid omfaktorisering i tidsloop, tidssteg vid kallstart av tunna väggar, avdunstning från öppen vätskeyta, termiska fall i projektbladet, gmsh i WSL utan sudo. |
 | 5.3 | 2026-11-28 | femtools 1.6.1: `setup(occ_fix=False)` och `mesh_step(occ_fix=False)` stänger av gmsh OCC-reparationen. Meshning: gmsh-volymen jämförs med CAD-volymen direkt efter import, och OCC-reparationen stängs av när den ändrar soliden (svepta kroppar). Nya erfarenhetsposter: OCC-reparation som förstör svepta kroppar, parametrisk CAD för kärl med givet volymkrav, randklassning av koniska väggar. |
 | 5.5 | 2026-12-03 | femtools 1.6.2: `static` summerade reaktionen fel (R ≈ 0) när låsta DOF gavs som ndarray; rättat och kontrollerat i verify. Randvillkor: på symmetriplan låses bara normalkomponenten. Nya material PLA och PETG (Bambu Lab Basic, FDM) samt Prusament PETG med typvärden; Prusament anger sträckgräns (47 MPa) och skiktvidhäftning (18 MPa) i stället för Z-dragprov. Erfarenheter från snäppklack i FDM-plast. |
+| 5.6 | 2026-12-05 | Erfarenhetsbank: förskjutningsstyrt snäpp i styvare klipp (överlapp och tolerans) och axiell last på klipp mot spårflank (material över stödkanten). |
 | 5.4 | 2026-11-30 | Nytt material: rostfritt 1.4404 (rör och plåt), minimivärden enligt EN 10088-2 via thyssenkrupp och DEW, med temperaturberoende Rp0,2, λ och c_p i `materials.json`. Verifiering: konvergens bedöms mot HXT-nätens spridning; öppna profiler kontrolleras för vridning. Egenfrekvens: påtvingat svar när 20 %-marginalen inte kan nås. Erfarenheter om balkmodell ur STEP. |
 
 ## Användning
@@ -308,6 +309,8 @@ Lärdomar från genomförda beräkningar. Varje post: datum, projekt, lärdom, �
 | 2026-12-03 | Allmänt | `static(..., D=ndarray)` gav reaktionen R ≈ 0 eftersom ndarray har metoden `.all()` (bool) och togs för en DofsView. Jämviktskontrollen kunde inte göras med egna DOF-listor. | femtools 1.6.2: typkontroll och summering över alla nod- och kant-DOF; `plate_hole()` kontrollerar jämvikten. |
 | 2026-12-03 | Snäppklack i FDM-plast (U-klipp) | Uy låst på hela symmetriplanet x = 0 gav en topp i sätets botten som växte med nätet (90 → 111 MPa); med bara Ux på planet och Uy i en nod konvergerade den till 58 MPa inom 0,5 % och stämde med Winkler inom 1,4 %. | Randvillkor: symmetriplan låser bara normalkomponenten. |
 | 2026-12-03 | Snäppklack i FDM-plast (U-klipp) | Förskjutningsstyrd snäpp ger samma töjning i PLA och PETG (3,3 %); bara krafterna skalar med E. Förskjutning föreskrevs genom att skala en enhetslast på kontaktytan (linjärt, exakt). En fas 0,8 mm på sätet lämnade 0,7 mm i bakbalken vid ytorna och begränsade urtag, eftersom väggen utanför fasen styr. | Utvärdera töjning för snäppfall och redovisa krafter per material. Förslag: föreskriven förskjutning i `static_ext`. |
+| 2026-12-05 | Snäppklack i FDM-plast, styvare form | Ett klipp gjordes kraftigare (tjock botten) för axiell last. Med oförändrat överlapp steg σ1 från 27 till 45 MPa (nära Rm) och snäppkraften 8 gånger, eftersom spänningen i ett förskjutningsstyrt snäpp är proportionell mot överlappet och klippets styvhet styr hur kort den böjda zonen blir. Mindre överlapp (0,35 → 0,20 mm) gav U 0,81 med oförändrad axiell kapacitet; ±0,1 mm i överlappet ändrar då U med ±0,4. | När ett snäppklipp görs styvare räknas överlappet om i samma iteration, och U redovisas även vid överlapp ±0,1 mm (FDM-tolerans). |
+| 2026-12-05 | Axiell last på klipp mot spårflank | Kapaciteten styrs av snittet vid stödkantens radie. Material utanför stödkanten som hänger på en hals eller smal klack (platta, öron) gav 43–64 N; solid botten som korsar stödkanten över en lång båge gav 238 N, med samma ytterkontur. | Lägg material så att det korsar stödkanten över lång båge; utvärdera kapaciteten utan stödkantens singularitet (0,3 mm). |
 
 ## Revisionsprocess
 
