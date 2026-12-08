@@ -1,8 +1,0 @@
-{
-  "name": "synktest",
-  "description": "Testskill som visar vilken version som har synkats",
-  "version": "1.0.0",
-  "author": {
-    "name": "Marcus Lundh"
-  }
-}
