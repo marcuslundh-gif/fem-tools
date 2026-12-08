@@ -1,4 +1,4 @@
-# Synktest jobbdator: installerar/uppdaterar testskillen synktest från GitHub-repot fem-tools,
+﻿# Synktest jobbdator: installerar/uppdaterar testskillen synktest från GitHub-repot fem-tools,
 # kontrollerar vilken version som ligger på datorn och laddar upp en kort rapport som kommentar på PR #12.
 # Rapporten innehåller bara versioner (Windows, git, gh, Claude Code, synktest), inga namn eller sökvägar.
 # Kör i PowerShell:  powershell -ExecutionPolicy Bypass -File .\synktest_jobbdator.ps1
@@ -13,6 +13,8 @@ $r['Windows'] = [System.Environment]::OSVersion.Version.ToString()
 function Ver($cmd) {
   if (Get-Command $cmd -ErrorAction SilentlyContinue) { ((& $cmd --version 2>&1) | Select-Object -First 1).ToString().Trim() } else { 'saknas' }
 }
+$local = Join-Path $HOME '.local\bin'
+if ((Test-Path (Join-Path $local 'claude.exe')) -and -not (Get-Command claude -ErrorAction SilentlyContinue)) { $env:Path = "$local;$env:Path" }
 $r['git']    = Ver git
 $r['gh']     = Ver gh
 $r['claude'] = Ver claude
