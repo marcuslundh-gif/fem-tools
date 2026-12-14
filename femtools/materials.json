@@ -74,5 +74,14 @@
   ],
   "PETG FDM (Prusament PETG)": [
     {"E_xy": 1500, "E_z": 1500, "nu": 0.38, "Rm_xy": 47, "Rm_z": 18, "rho": 1.27e-09, "alpha": 6.8e-05, "typ": "TYPVARDE", "antaget": ["E_z", "nu", "alpha"], "kalla": "Prusament PETG Technical datasheet v1.1 2022-02-16: utskrivna provstavar horisontellt, ISO 527-1 sträckgräns 47 ± 2 MPa, E 1,5 ± 0,1 GPa, töjning vid sträckgräns 5,1 %; ISO 178 böjmodul 1,7 GPa; 0,20 mm lager, 100 % rectilinear. Rm_z = skiktvidhäftning 18 ± 4 MPa (Prusa Polymers metod), E_z antagen lika med XY"}
+  ],
+  "ASA FDM (Polymaker PolyLite ASA)": [
+    {"E_xy": 2379, "E_z": 1965, "nu": 0.35, "Rm_xy": 43.8, "Rm_z": 32, "A_xy": 6.7, "A_z": 1.65, "rho": 1.13e-09, "alpha": null, "typ": "TYPVARDE", "antaget": ["nu"], "saknas": ["alpha"], "kalla": "Polymaker PolyLite ASA TDS EN V5.4 (ISO 527, utskrivna provstavar 260 °C, kammare 90 °C, 100 % fyllnad); A = brottöjning [%]; böjmodul XY 3206 MPa (ISO 178); α saknas i databladet"}
+  ],
+  "PC (Covestro Makrolon 2405)": [
+    {"E_xy": 2400, "E_z": 2400, "nu": 0.38, "Rm_xy": 65, "Rm_z": 65, "Ry": 65, "eps_y": 6.0, "A_xy": 50, "A_z": 50, "rho": 1.2e-09, "alpha": 6.5e-05, "typ": "TYPVARDE", "antaget": ["nu"], "kalla": "Covestro Makrolon 2405 ISO-datablad 2015-09-01 (ISO 527-1,-2): E 2400 MPa (1 mm/min), sträckgräns 65 MPa och sträckgränstöjning 6,0 % (50 mm/min), brottöjning > 50 % (A = 50 är undre gräns), brottspänning 65 MPa; ρ ISO 1183; α ISO 11359 23–55 °C. Formsprutningskvalitet: annan PC-typ (extruderat rör) kräver eget datablad."}
+  ],
+  "PE-HD (Amjadi & Fatemi 2020, pressad)": [
+    {"E_xy": 1054, "E_z": 1054, "nu": 0.42, "Rm_xy": 20.0, "Rm_z": 20.0, "Ry": 7.5, "rho": 9.5e-10, "alpha": null, "typ": "TYPVARDE", "antaget": ["nu", "rho"], "saknas": ["alpha"], "T_eps_modell": {"form": "X = D + C·log10(ε̇ [1/s]) + B·T + A·T² (T i °C), giltig −40…82 °C och 6e-4…6e-2 1/s", "E": {"A": 0.11, "B": -27.7, "C": 192.4, "D": 2253}, "Rm": {"A": 0.000875, "B": -0.341, "C": 2.68, "D": 36.0}, "Ry": {"A": 0.000665, "B": -0.189, "C": 1.22, "D": 15.4}}, "kalla": "Amjadi & Fatemi, Polymers 12 (2020) 1857, tabell 1 (pressad jungfrulig PE-HD, ISO-lika provstavar); värden vid 23 °C och 6e-4 1/s ur modellen (E RMSE 157 MPa, Rm 1,06, Ry 1,18). Artikeln anger inte logaritmens bas; log10 ger Rm 20 MPa vid 23 °C, i nivå med datablad för PE-HD. Ry = artikelns Sy (proportionalitetsgräns), inte databladets sträckgräns. ρ och ν saknas i artikeln."}
   ]
 }

@@ -31,6 +31,11 @@ Ett verktyg används i beräkningar först när det är verifierat mot handräkn
 | `femtools.material` – 1.4404 rör och plåt | 1.6.1, 2026-11-30 | Uppslag t 4 och 12 mm | Värden lika med standardens tabell (Rp0,2 220, Rm 520–670 för plåt). | `data()` |
 | `femtools.projektblad` | 1.2.0, 2026-11-26 | Tom mall ska stoppas, ifyllt blad ska passera | Mallen ger 15 saknade fält, ifyllt blad 0. | `data()` |
 | `femtools.projektblad` – betraktarvy från standard 5.0 | 1.4.0, 2026-11-27 | Mallen (standardversion 5.0) utan `betraktarvy.fram` ska stoppas; blad med standardversion 4.x påverkas inte | `betraktarvy.fram` listas som saknad. | `data()` |
+| `femtools.impact` – kvasistatisk krock och intryckning i CalculiX 2.21: STEP-solider C3D10 (gmsh, P2) mot stel platta eller halvsfär (`*RIGID BODY` med låst ROT NODE), SURFACE TO SURFACE med linjär penalty, NLGEOM, J2-plasticitet, förskjutningsstyrd; `run`, `curve` (F–δ–W), `strain_max` (e1 ur TOSTRAIN), `hertz_sphere` | 1.7.0, 2026-12-14 | Styv sfär R 20 (40 × 40 lappar) mot block 60 × 30 × 60 mm, E 2 400 MPa, ν 0,38, elastiskt, botten fast, h 5 mm med 0,5 mm inom r 10 mm, penalty 10 000 N/mm³, δ 0,6 mm | F 8 108 mot 7 774 N (Hertz, +4,3 %), W 1 750 mot 1 866 mJ (−6 %); 16 142 noder, 247 s på 4 kärnor. Tidigare prov i fall: penalty 2 400 och 16 lappar gav −14 % vid δ 0,2 mm (kontaktradien 2 mm mot nätet 0,5 mm); stel platta mot block med fast botten +11 % mot enaxligt EA/L (tvärkontraktionen låst). Flytkurvan får inte falla. | `impact_test()` |
+| `femtools.static` – reaktion R med låsta DOF som ndarray | 1.6.2, 2026-12-03 | Plåt med hål (D som ndarray) | ΣR_x + F_x = 3e-14 av 2 000 N (1.6.1 gav R ≈ 0). | `plate_hole()` |
+| `femtools.material` – PLA och PETG (Bambu Lab Basic, FDM), Prusament PETG | 1.6.2, 2026-12-03 | Uppslag XY och Z | Värden lika med materials.json och tillverkarens datablad. | `data()` |
+| `femtools.material` – ASA (PolyLite), PC (Makrolon 2405), PE-HD med T- och ε̇-modell (`T`, `epsdot`) | 1.7.0, 2026-12-14 | Uppslag; PE-HD vid −10/23/50 °C och 6e-4 1/s | E 1 921 / 1 054 / 523 MPa och Su 20,0 MPa vid 23 °C, lika med Amjadi & Fatemi 2020 tabell 1 (log10). | `data()` |
+| `femtools.webreport` – kamerans near/far efter modellens storlek | 1.7.0, 2026-12-14 | Fri yta med tre fall bredvid varandra, 72 000 noder, cirka 3 m | Skärmbild före: svarta prickar (z-fighting) på skrovet; efter: rena ytor, 0 konsolfel. Befintliga webreport-test passerar. | `webreport_test()` |
 
 ## Körningar
 
@@ -41,5 +46,4 @@ Ett verktyg används i beräkningar först när det är verifierat mot handräkn
 | 2026-11-26 | Samma | 1.2.0 | OK på 8–10 s (konsol 0,1904/0,1905 mm, f1 833/836 Hz, snitt 30,06/30,00 MPa, plåt 33,1/32,3 MPa) |
 | 2026-11-26 | Claude Code-molnet, 4 kärnor, 15 GB | 1.3.0 | OK på cirka 50 s, varav OpenFOAM 27 s (nya fall: laster, termik, knäckning, CFD och webbrapport, se ovan) |
 | 2026-11-27 | Claude Code-molnet, 4 kärnor, 15 GB | 1.4.0 | OK på 65 s (nytt: webreport_flow_test, projektblad kräver betraktarvy från standard 5.0) |
-| `femtools.static` – reaktion R med låsta DOF som ndarray | 1.6.2, 2026-12-03 | Plåt med hål (D som ndarray) | ΣR_x + F_x = 3e-14 av 2 000 N (1.6.1 gav R ≈ 0). | `plate_hole()` |
-| `femtools.material` – PLA och PETG (Bambu Lab Basic, FDM), Prusament PETG | 1.6.2, 2026-12-03 | Uppslag XY och Z | Värden lika med materials.json och tillverkarens datablad. | `data()` |
+| 2026-12-14 | Claude Code-molnet, 4 kärnor, 15 GB, Python 3.13, CalculiX 2.21 (Pardiso) | 1.7.0 | OK på 559 s med en interFoam-körning på samma kärnor (krocktestet 230 s, F +4,3 % mot Hertz; 21 material OK) |

@@ -13,6 +13,9 @@ Verifierade FEM-verktyg (gmsh + scikit-fem P2) och regler för alla FEM-beräkni
 ```bash
 apt-get update -qq && apt-get install -y -qq libglu1-mesa libxcursor1 libxinerama1 libxft2   # gmsh kräver libGLU
 apt-get install -y -qq openfoam                                                              # turbulent CFD (v1912), bara vid behov
+# fri yta (interFoam) kräver v2406: curl -s https://dl.openfoam.com/pubkey.gpg | gpg --dearmor > /etc/apt/trusted.gpg.d/openfoam.gpg
+#   echo "deb [arch=amd64] https://dl.openfoam.com/repos/deb noble main" > /etc/apt/sources.list.d/openfoam.list && apt-get update -qq && apt-get install -y -qq openfoam2406
+#   source /usr/lib/openfoam/openfoam2406/etc/bashrc
 apt-get install -y -qq calculix-ccx && bash tools/build_ccx_pardiso.sh                       # tunna skal (femtools.shell), bara vid behov
 pip install -q -e .            # i repot; annars: pip install git+https://github.com/marcuslundh-gif/fem-tools
 python -m femtools.verify      # måste sluta med "femtools verifierad OK"
@@ -41,6 +44,8 @@ Utan sudo (t.ex. WSL på smartfish): `apt-get download libglu1-mesa libxcursor1 
 - STEP → OpenFOAM-nät: gmsh-tetraeder av vätskekroppen med fysiska grupper (inlet, outlet, walls, fluid), `Mesh.MshFileVersion 2.2`, `gmshToFoam`, `transformPoints -scale '(0.001 0.001 0.001)'`, sätt sedan `walls` till `type wall` i `constant/polyMesh/boundary`. Inloppshastighet = Q / nätets inloppsarea.
 - OpenFOAM v1912 (apt): inga function objects (surfaceFieldValue kraschar), efterbehandla i Python ur polyMesh och tidskataloger (`writeFormat ascii`). Parallellt: `decomposePar` med `method hierarchical` (scotch saknas), `mpirun --allow-run-as-root -np 4 simpleFoam -parallel`, `reconstructPar`.
 - Tetraedernät med SIMPLE stannar ofta vid residualer 1e-3–1e-2: redovisa Δp som medel och min–max över andra halvan av iterationerna.
+- Fri vattenyta: interFoam (VOF, LTS) i v2406, inte v1912 (divergerar på snappy-nät). Cellyta i stillvattenlinjen, yta till snappy från sammanfogad våt yta, motstånd som medel och min–max över andra halvan (se standarden, CFD).
+- Krock och intryckning: `femtools.impact` (CalculiX, kräver `ccx`/`ccx_pardiso`).
 
 ## Kontext och tokens
 - Skriv aldrig ut arrayer eller hela loggar: max 20 rader sammanfattning, resten till fil.

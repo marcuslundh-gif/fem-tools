@@ -373,6 +373,9 @@ def data():
     assert material("PETG FDM (Prusament PETG)", riktning="xy")["Rm"] == 47 and material("PETG FDM (Prusament PETG)")["Rm"] == 18
     assert material("1.4404 rör", t=4)["Rp02"] == 220 and material("1.4404 plåt", t=12)["Rm"] == [520, 670]
     assert material("AA3104-H19 burkkropp", t=0.095)["Rp02"] == 293 and material("AA5182-H48 burklock", t=0.208)["E"] == 70000
+    assert material("ASA FDM (Polymaker PolyLite ASA)")["A_z"] == 1.65 and material("PC (Covestro Makrolon 2405)")["Ry"] == 65
+    pe = [material("PE-HD (Amjadi & Fatemi 2020, pressad)", T=T, epsdot=6e-4) for T in (-10, 23, 50)]
+    assert [round(m["E"]) for m in pe] == [1921, 1054, 523] and abs(pe[1]["Rm"] - 20.0) < 0.1     # Amjadi & Fatemi 2020 tabell 1
     mall = pathlib.Path(__file__).resolve().parent.parent / "mallar" / "projektblad.json"
     if mall.exists():                                                          # finns i repo, ej i pip-installation
         saknas = projektblad.check(json.loads(mall.read_text(encoding="utf-8")))
@@ -397,6 +400,32 @@ def shell_test():
     assert abs(r["k"] / r["k_hand"] - 1) < 0.02 and abs(r["ratio"] / r["koiter"] - 1) < 0.06
 
 
+def impact_test():
+    """impact (CalculiX C3D10 + stel halvsfär, SURFACE TO SURFACE): styv sfär R 20 mot block 60 × 30 × 60 mm, E 2400, ν 0,38,
+    elastiskt (flytgräns 1000 MPa), botten fast. Kraft vid intryckning δ 0,6 mm mot Hertz. Hoppas över utan CalculiX."""
+    ver = shell.available()
+    if not ver:
+        print("Krock: CalculiX saknas i miljön, femtools.impact är INTE verifierad här")
+        return
+    import tempfile, gmsh
+    from . import impact
+    with tempfile.TemporaryDirectory() as td:
+        gmsh.initialize(); gmsh.option.setNumber("General.Verbosity", 1)
+        gmsh.model.occ.addBox(-30, -30, -30, 60, 30, 60); gmsh.model.occ.synchronize(); gmsh.write(f"{td}/block.step"); gmsh.finalize()
+        t0 = time.perf_counter()
+        r = impact.run(dict(wd=f"{td}/run", step=f"{td}/block.step", tags=[1], h=5.0, hfine=[0, 0, 0, 10, 0.5], wall="sphere", R=20,
+                            nsph=40, dir=[0, -1, 0], center=[0, 0, 0], contact_depth=3, nmin=0.5, fix=[{"y": [-30.01, -29.99]}],
+                            mat=dict(E=2400, nu=0.38, plastic=[[1000, 0], [1001, 1.0]]), dmax=0.8, kpen=10000.0,
+                            inc0=0.05, incmax=0.05, freq=1, ncpu=4, gap=0.2))
+        dt = time.perf_counter() - t0
+    delta = r["d"] - 0.2                                            # startavstånd 0,2 mm
+    F = np.interp(0.6, delta, r["F"]); Fh = impact.hertz_sphere(2400, 0.38, 20, 0.6)
+    W = np.interp(0.6, delta, r["W"]); Wh = 0.4 * Fh * 0.6 / 1000    # ∫F dδ = 2/5·F·δ
+    print(f"Krock ccx {ver}: sfär R 20 mot block, δ 0,6 mm: F {F:.0f} N mot Hertz {Fh:.0f} N ({F / Fh - 1:+.1%}), "
+          f"W {W * 1000:.0f} mJ mot {Wh * 1000:.0f} mJ, {r['noder']} noder, {dt:.0f} s")
+    assert abs(F / Fh - 1) < 0.10
+
+
 if __name__ == "__main__":
     t0 = time.perf_counter()
     cantilever()
@@ -408,6 +437,7 @@ if __name__ == "__main__":
     cfd_test()
     openfoam_test()
     shell_test()
+    impact_test()
     webreport_test()
     webreport_flow_test()
     data()
