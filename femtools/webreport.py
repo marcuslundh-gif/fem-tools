@@ -469,6 +469,7 @@ else (function(){
   const wire=new THREE.LineSegments(wireGeo(),new THREE.LineBasicMaterial({transparent:true,opacity:0.35,clippingPlanes:CL}));
   wire.visible=false; scene.add(wire);
   const bs=geo.boundingSphere, R=bs.radius||1;
+  cam.near=R*1e-3; cam.far=R*1e3; cam.updateProjectionMatrix();  // djupbuffert: fast 1e-3..1e7 gav z-fighting (svarta prickar) för modeller över cirka 1 m
   const marker=new THREE.Mesh(new THREE.SphereGeometry(R*0.025,16,12),new THREE.MeshBasicMaterial({color:0x000000})); scene.add(marker);
   const ctl=new THREE.OrbitControls(cam,cv); ctl.target.copy(bs.center); ctl.enableDamping=true;
   // betraktarvy: F = mot betraktaren (produktens framsida), Uv = upp, S = betraktarens högra sida

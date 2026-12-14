@@ -1,6 +1,6 @@
 # Projektstandard för FEM-beräkningar
 
-Version 6.0, 2026-12-10. Ägare: Marcus Lundh.
+Version 6.2, 2026-12-14. Ägare: Marcus Lundh.
 
 Master: denna fil i GitHub-repot `fem-tools` (`docs/projektstandard.md`). Kopia i Google Drive-mappen "Projektstandard för FEM-beräkningar" synkas efter varje godkänd ändring.
 
@@ -24,6 +24,7 @@ Master: denna fil i GitHub-repot `fem-tools` (`docs/projektstandard.md`). Kopia 
 | 5.5 | 2026-12-03 | femtools 1.6.2: `static` summerade reaktionen fel (R ≈ 0) när låsta DOF gavs som ndarray; rättat och kontrollerat i verify. Randvillkor: på symmetriplan låses bara normalkomponenten. Nya material PLA och PETG (Bambu Lab Basic, FDM) samt Prusament PETG med typvärden; Prusament anger sträckgräns (47 MPa) och skiktvidhäftning (18 MPa) i stället för Z-dragprov. Erfarenheter från snäppklack i FDM-plast. |
 | 5.4 | 2026-11-30 | Nytt material: rostfritt 1.4404 (rör och plåt), minimivärden enligt EN 10088-2 via thyssenkrupp och DEW, med temperaturberoende Rp0,2, λ och c_p i `materials.json`. Verifiering: konvergens bedöms mot HXT-nätens spridning; öppna profiler kontrolleras för vridning. Egenfrekvens: påtvingat svar när 20 %-marginalen inte kan nås. Erfarenheter om balkmodell ur STEP. |
 | 6.0 | 2026-12-10 | Nya regler och kriterier: last på hålyta normaliseras med verklig area och pålagd kraft kontrolleras mot avsedd i varje körning; ränder väljs med geometri och kontrolleras mot CAD-area; skruvförband med växlande tvärlast ska vara friktionsbärande (glidkontroll enligt VDI 2230); vibrationsgräns efter maskinstorlek (ISO 10816-1 klass I upp till 15 kW, ISO 20816-3 över); öppna profiler som konsoler kontrolleras med snitt genom tjockleken. Vyer av stora STEP-sammanställningar trianguleras med OCP. 3D-visaren visar först ett von Mises-fält kapat vid Rp0,2 när modellen har singulära toppar. Erfarenhetsposter från ett momentstöd med öppen profil. |
+| 6.2 | 2026-12-14 | femtools 1.7.0: `impact` (kvasistatisk krock och intryckning i CalculiX: STEP-solider C3D10 mot stel platta eller halvsfär, kontakt, NLGEOM, plasticitet, kraft–förskjutning–energi), verifierad mot Hertz. Nya material: ASA FDM (Polymaker PolyLite ASA), PC (Covestro Makrolon 2405) och PE-HD med temperatur- och töjningshastighetsmodell (Amjadi & Fatemi 2020); brottöjning i `materials.json`. Nya regler: krock och intryckning (Acceptanskriterier), fri vattenyta med interFoam (CFD). Erfarenhetsposter från krock av plastskrov och fri yta runt en liten flytande farkost. `webreport`: kamerans djupintervall efter modellens storlek (z-fighting i stora modeller). |
 
 ## Användning
 
@@ -102,9 +103,21 @@ TYPVÄRDE: leverantörens medelvärden, inte minimivärden. Rapporten ska ange a
 | PLA FDM (Bambu PLA Basic) | Bambu Lab TDS PLA Basic V2.0 (ISO 527, 100 % fyllnad, glödgad) | 2 680 / 2 160 | 0,35\* | 39 / 35 | 1,24e-9 | 6,8e-5\* |
 | PETG FDM (Bambu PETG Basic) | Bambu Lab TDS PETG Basic V2.0 (ISO 527, 100 % fyllnad, glödgad) | 1 460 / 1 120 | 0,38\* | 48 / 39 | 1,25e-9 | 6,8e-5\* |
 | PETG FDM (Prusament PETG) | Prusament PETG TDS v1.1 (ISO 527-1, utskrivna provstavar 0,20 mm, 100 % fyllnad); Z = skiktvidhäftning | 1 500 / 1 500\* | 0,38\* | 47 / 18 | 1,27e-9 | 6,8e-5\* |
+| ASA FDM (Polymaker PolyLite ASA) | Polymaker PolyLite ASA TDS EN V5.4 (ISO 527, 100 % fyllnad, kammare 90 °C); brottöjning XY 6,7 / Z 1,65 % | 2 379 / 1 965 | 0,35\* | 43,8 / 32 | 1,13e-9 | saknas |
 
 Kontroll mot andra tillverkare (2026-11-19): Materialise PA12 SLS 1 650 MPa / 48 MPa, 3D Systems DuraForm ProX PA 1 770 / 47 MPa, Materialise PA-GF 3 200 / 51 MPa, Materialise PA-AF 3 800 / 48 MPa. α för Alumide uppskattad med blandningsregel (cirka 27 vol-% Al) och måste ligga mellan aluminium (2,3e-5) och PA12 (1,1e-4); 3D Systems DuraForm ProX AF+ anger 1,45e-4 för 0–145 °C. Termiska analyser med Alumide kräver mätt värde eller känslighetsstudie.
 
+
+### Typvärden (formsprutade, extruderade och pressade polymerer)
+
+TYPVÄRDE som ovan, isotropa. Kvaliteten i databladet ska vara samma tillverkningsform som detaljen (formsprutad, extruderad eller pressad); annars är värdet ANTAGET och märks så. Brottöjning A står i `materials.json` (A_xy, A_z) och används när projektbladet anger ett töjningskriterium, till exempel vid krock. PE-HD har en modell för temperatur och töjningshastighet: `material("PE-HD (Amjadi & Fatemi 2020, pressad)", T=-10, epsdot=6e-4)`.
+
+| Material | Källa | E [MPa] | ν [-] | Sträckgräns / Rm [MPa] | A [%] | ρ [ton/mm³] | α [1/K] |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| PC (Covestro Makrolon 2405) | Covestro ISO-datablad 2015-09-01, ISO 527 | 2 400 | 0,38\* | 65 (vid 6,0 %) / 65 | > 50 | 1,20e-9 | 6,5e-5 |
+| PE-HD (Amjadi & Fatemi 2020, pressad) | Polymers 12 (2020) 1857, tabell 1; vid 23 °C och 6e-4 1/s | 1 054 (−10 °C 1 921, 50 °C 523) | 0,42\* | Sy 7,5 / Su 20,0 | – | 9,5e-10\* | saknas |
+
+PE-HD-modellen: X = D + C·log10(ε̇) + B·T + A·T² (T i °C, ε̇ i 1/s), giltig −40…82 °C och 6e-4…6e-2 1/s. Artikeln anger inte logaritmens bas; log10 ger Su 20 MPa vid 23 °C, i nivå med datablad, ln ger orimliga 13 MPa. Sy i artikeln är en proportionalitetsgräns, inte databladets sträckgräns.
 
 ### Typvärden (metaller)
 
@@ -217,6 +230,9 @@ Obligatoriskt för varje beräkningsfall:
 - Nätstudie krävs för varje storhet som används i ett beslut (Δp, flödesfördelning, värmeövergång): minst två nät med cellstorlek i kvot minst 1,5, helst tre. Redovisa storheten per nät och ange skillnaden mellan de två finaste som osäkerhet. Utan nätstudie redovisas resultatet som osäkert med en uppskattad marginal och motivering.
 - Spara CFD-nätet (`fluid.msh` och `constant/polyMesh`) per nivå och återanvänd det. gmsh HXT ger inte samma nät mellan körningar: samma h gav Δp +6–7 % i en upprepad körning.
 - Med SIMPLE på tetraedrar som stannar vid residualer 1e-3–1e-2 redovisas storheten som medel och min–max över andra halvan av iterationerna. RANS-modellens fel (k-ω SST cirka ±3–5 % i friktion) läggs till nätosäkerheten.
+- Fri vattenyta (skrov, flytande detaljer): interFoam med VOF och lokal tidsstegning (LTS, `localEuler`) i OpenFOAM v2406 från openfoam.com. Använd inte apt-paketets v1912: dess interFoam divergerade i steg 2–3 på snappyHexMesh-nät, även enfas, där pimpleFoam gick på samma nät. Bakgrundsnätet läggs så att en cellyta ligger exakt i stillvattenlinjen; annars får inloppet och startfältet fel vattennivå (en halv cell). Kontrollera nivån långt från skrovet efter körningen (median av ytans höjd ≈ 0).
+- Ytan till snappyHexMesh tas från en sammanfogad (fuse i gmsh OCC) våt yta, inte från STEP-delarna var för sig: överlappande delar ger spalter och dåliga celler.
+- Med fast skrov och LTS svänger motståndet runt ett medelvärde (nivån gungar i domänen). Redovisa medel och min–max över andra halvan av iterationerna och minst två perioder. Kraften per patch (skrov, fenor) innehåller hydrostatik som bara tar ut sig över hela den våta ytan: använd totalkraften för motstånd och lyft, patcharna bara för våt area.
 
 ## Visning och betraktarvy
 
@@ -234,6 +250,7 @@ Obligatoriskt för varje beräkningsfall:
 - Max deformation: L/300 om projektbladet inte anger annat.
 - Spänningsutvärdering: von Mises för segt stål och aluminium. Lokala singulariteter vid vassa inre hörn ignoreras om de inte är utmattningskritiska. Är de utmattningskritiska utvärderas de med hot-spot- eller kerbspänningsmetod.
 - Flagga alltid: von Mises över sträckgränsen (linjär analys ogiltig lokalt), knäckning som kan vara dimensionerande, stora deformationer (över cirka 1/10 av tjockleken).
+- Krock och intryckning: kvasistatiskt med `femtools.impact` (förskjutningsstyrd stel motpart, NLGEOM, plasticitet). Kurvan F–δ ger energin W = ∫F dδ; krockenergin i projektbladet läses av på kurvan. Kriteriet (till exempel största huvudtöjning mot brottöjning med faktor) står i projektbladet. Redovisa var töjningen sitter (dragen eller tryckt sida, insida eller yta). Flytkurvan får inte falla (lösaren stannar); kontaktstyvheten väljs cirka E/5 för punktkontakt och E/10 för linjekontakt mot plan, och påverkan kontrolleras med en körning med halverad styvhet. Kvasistatisk analys bortser från töjningshastighet och tröghet; använd materialdata vid krockens töjningshastighet när de finns.
 
 ## Utmattning, egenfrekvens och knäckning
 
@@ -319,6 +336,12 @@ Lärdomar från genomförda beräkningar. Varje post: datum, projekt, lärdom, �
 | 2026-12-10 | Ram med liten drivmotor | Vibrationen jämfördes med ISO 20816-3, som gäller maskiner över 15 kW; drivmotorn var under 1 kW, och ISO 10816-1 klass I gäller. En mod 0,3 % från motorvarvtalet gav svaret vid resonanstoppen (zon B), bultad ram zon A. | Utmattning, egenfrekvens: zongräns efter maskinstorlek. |
 | 2026-12-10 | STEP med 576 kroppar | gmsh 2D-ytnät av hela sammanställningen tog över 10 min och avbröts; OCP `BRepMesh_IncrementalMesh` tog 3 min. OCP 8: `TopoDS.Face(...)`, inte `TopoDS.Face_s`. | Visning: OCP-triangulering för vyer av stora sammanställningar. |
 | 2026-12-10 | 3D-visare med svetsad konsol | Färgskalan gick till den singulära toppen vid svetsroten (cirka 4 gånger Rp0,2); hela detaljen blev en färg och toppens utnyttjande visades som om det vore utvärderat. | Första fältet kapas vid Rp0,2 och namnges så, råfältet läggs efter (v6.0). |
+| 2026-12-10 | Krock av plastskrov (CalculiX) | Stel halvsfär som `*RIGID BODY` med bara REF NODE: rotation kring sfärens centrum blev en nollmod och lösaren stannade; referensnodens nummer krockade dessutom med sfärens noder. | `femtools.impact`: egen låst ROT NODE och referensnoder numrerade över motpartens noder. |
+| 2026-12-10 | Krock av plastskrov (CalculiX) | Sidokrock mot rör: rörets insida togs med som slavyta och kontakten konvergerade inte; en flytkurva som föll (65 → 62 MPa) stoppade lösaren; penalty E/5 var för styv för linjekontakt. | `impact`: `nmin` filtrerar slavytor mot motparten, flytkurvan får inte falla, penalty cirka E/10 för linjekontakt (Acceptanskriterier). |
+| 2026-12-10 | Allmänt | I CalculiX gäller FREQUENCY på `*NODE FILE`/`*EL FILE` även `*NODE PRINT`: med frekvens 10 fick kraftkurvan bara var tionde punkt. | `impact`: `freq` styr båda, freq 1 för hela kurvan. |
+| 2026-12-10 | Allmänt | Två tunga jobb samtidigt i molnet (CalculiX 7,5 GB och P2-statik 9,5 GB) dödades av minnesgränsen vid cirka 14 GB totalt. | Ett tungt jobb åt gången i molnet; minnet mäts per jobb. |
+| 2026-12-14 | Fri yta runt liten flytande farkost | interFoam (OpenFOAM v1912, apt) divergerade på snappy-nät som pimpleFoam klarade; v2406 från openfoam.com gick stabilt med samma nät och inställningar. Inloppets vattenyta låg 8 mm för högt när ingen cellyta låg i vattenlinjen, och nivån i hela domänen steg 6 mm. | CFD: fri yta med v2406, cellyta i vattenlinjen, nivåkontroll. |
+| 2026-12-14 | Allmänt (3D-visare) | Visare med flera fall bredvid varandra (cirka 3 m stor modell i mm) fick svarta prickar på skrovet: kamerans djupintervall var fast 1e-3–1e7 och djupbufferten räckte inte (z-fighting). | `webreport`: kamerans near/far sätts till R·1e-3 och R·1e3 (R = modellens omskrivna radie) från femtools 1.7.0. Granska alltid en skärmbild av visaren före publicering. |
 
 ## Revisionsprocess
 
